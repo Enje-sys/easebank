@@ -1,0 +1,37 @@
+# Ease Bank: privacy and security rules for the web server
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  Header unset X-Powered-By
+</IfModule>
+
+# files that must never be opened from the browser (setup files, notes, logs, configuration)
+<FilesMatch "(^\.|\.(sql|md|txt|log|bak|inc|ini|json|zip)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# code that is only meant to be included by other PHP files
+<FilesMatch "^(db|demo_data|helpers|session|check|install)\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# If your host gives you free HTTPS, remove the # in front of these 3 lines to force it:
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
